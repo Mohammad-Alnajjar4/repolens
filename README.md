@@ -145,7 +145,8 @@ The database file and table are created automatically on first start.
 pytest -v
 ```
 
-The tests use a mocked GitHub API, so they need no network access.
+The tests use a temporary database and a mocked GitHub API, so they need no network access
+and don't touch your real `repolens.db`.
 
 | ID | What it verifies | Requirement |
 |---|---|---|
@@ -155,6 +156,7 @@ The tests use a mocked GitHub API, so they need no network access.
 | T04 | Whitespace-only input and syntax errors return HTTP 422 | FR-02, FR-03 |
 | T05 | GitHub URL parsing and the GitHub endpoint (mocked) | FR-09, FR-10 |
 | T06 | 1,000-line file analysed in under 1.5 s | NFR-01 |
+| T07 | API writes to the test database, not the real one (regression test) | NFR-10 |
 
 The latest results are in `evidence/`.
 
@@ -219,7 +221,7 @@ repolens/
 ├── static/
 │   └── index.html         # Browser dashboard
 ├── tests/
-│   └── test_repolens.py   # pytest test suite (T01–T06)
+│   └── test_repolens.py   # pytest test suite (T01–T07)
 ├── docs/
 │   ├── requirements.md        # FR / NFR / constraints / user stories
 │   ├── architecture.md        # Diagrams and design decisions

@@ -67,15 +67,15 @@ The roadmap (Section 16) requires at least five documented development stages.
 
 | Field | Record |
 |---|---|
-| **Date** | |
-| **Objective** | |
-| **Problem encountered** | |
-| **Diagnosis** | |
-| **Correction** | |
-| **Test** | |
-| **Related GitHub commits / issue** | |
-| **Evidence** | |
-| **Next step** | |
+| **Date** | 7 Dec 2026 |
+| **Objective** | Make the automated test suite trustworthy and isolated from the developer's data (NFR-10). |
+| **Problem encountered** | After `pytest` ran, a `repolens.db` file appeared in the project root, so the tests were writing to the real database even though the fixture patched `src.database.DB_PATH` to a temporary file. |
+| **Diagnosis** | `database.py` declared `def save_scan(..., db_path: str = DB_PATH)`. Python evaluates default arguments **once, when the function is defined**, so the original path was fixed at import time and the fixture's `monkeypatch` had no effect. `init_db()` in the FastAPI `lifespan` had the same problem. |
+| **Correction** | Default `db_path` changed to `None`, and the module-level `DB_PATH` is now read when the function is **called** (`_resolve_path()`). |
+| **Test** | New regression test T07 patches `DB_PATH`, calls the API, and asserts that rows are written to the temporary database and that the default database file is not created. It **failed before** the fix and **passes after** it. |
+| **Related GitHub commits / issue** | Issue: *Tests write to the real repolens.db*; branch `fix/test-db-isolation` (see that branch's commits). |
+| **Evidence** | `evidence/week-06/pytest-results-after-db-fix.txt` |
+| **Next step** | Further tests for GitHub error paths (404 / 403 / network), `GET /api/scans`, and deleting a scan ID that doesn't exist. |
 
 ---
 
