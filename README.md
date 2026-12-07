@@ -234,8 +234,9 @@ repolens/
 ## Known Limitations
 
 - Only **Python** code is supported.
-- Complexity counting does not yet handle `match`/`case` or `if` clauses inside
-  comprehensions, and counts `with` blocks as a decision point, which McCabe's definition does not.
+- Complexity counting does not yet handle `match`/`case`, `assert` or comprehensions,
+  so scores can be lower than Radon's for code that uses them. Like Radon, `with` blocks
+  count +1, which differs from McCabe's original definition.
 - Secret detection only checks plain `name = "literal"` assignments. It misses annotated
   assignments (`password: str = "..."`), attributes (`self.api_key = "..."`), dictionary
   values and default arguments.
@@ -247,8 +248,7 @@ repolens/
 
 ## Future Improvements
 
-- Correct and extend the complexity rules (`match`/`case`, comprehensions, remove `with`)
-  and cross-validate scores against `radon`.
+- Count `match`/`case`, `assert` and comprehensions, and cross-validate scores against `radon`.
 - Broaden secret detection (annotated assignments, attributes, dict literals) and add
   entropy-based detection of random-looking keys.
 - Recursive GitHub traversal and a multi-file summary view.

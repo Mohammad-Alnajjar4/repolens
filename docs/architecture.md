@@ -147,14 +147,18 @@ function **body** and adds:
 | `For`, `AsyncFor`, `While` | loop | loop condition |
 | `ExceptHandler` | handler | alternative path |
 | `BoolOp` (`and`/`or`) | operand − 1 | short-circuit branches |
-| `With` | statement | *see note* |
+| `With` | statement | follows Radon's convention [16]: a context manager may suppress exceptions, like `try/except` |
 
 Nested function definitions are **not** entered by the visitor, so an inner function
 does not inflate its parent's score; `ast.walk` reports the inner function separately.
 
-> **Known deviation (to fix):** `with` is not a decision point in McCabe's definition and
-> should not add +1. `match`/`case` branches and `if` clauses inside comprehensions are
-> not yet counted.
+> **Design choice:** McCabe's original definition [1] does not treat `with` as a decision
+> point, but Radon [16], the most widely used Python complexity tool, adds +1 for it.
+> RepoLens follows Radon so that its scores can be cross-checked against Radon.
+>
+> **Known gaps (to fix):** `match`/`case` branches, `assert`, and comprehensions are not yet
+> counted, although Radon counts all three. As a result, RepoLens can report lower
+> scores than Radon for code that uses them.
 
 ### 6.2 Hardcoded secret detection
 

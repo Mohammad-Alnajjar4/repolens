@@ -34,7 +34,7 @@ flags likely hardcoded credentials, and keeps a history of past scans.
 | FR-01 | The system shall accept Python source code pasted by the user together with an optional filename. | Must | ✅ | `POST /api/analyze`, `static/index.html` |
 | FR-02 | The system shall reject empty or whitespace-only input with a clear error message. | Must | ✅ | `analyzer.analyze_python_code` |
 | FR-03 | The system shall reject code that is not valid Python and report the line number of the syntax error. | Must | ✅ | `analyzer.analyze_python_code` |
-| FR-04 | The system shall calculate the cyclomatic complexity of every function and async function, including methods and nested functions. | Must | 🟡 (`match/case` and comprehension `if` not yet counted) | `_SingleFunctionComplexityVisitor` |
+| FR-04 | The system shall calculate the cyclomatic complexity of every function and async function, including methods and nested functions. | Must | 🟡 (`match/case`, `assert` and comprehensions not yet counted) | `_SingleFunctionComplexityVisitor` |
 | FR-05 | The system shall classify each function as Low (≤5), Moderate (6–10) or High (>10, refactor recommended). | Must | ✅ | `_rate_complexity` |
 | FR-06 | The system shall report file-level metrics: non-empty, non-comment lines of code, number of functions, average complexity and maximum complexity. | Must | ✅ | `analyze_python_code` |
 | FR-07 | The system shall detect string literals of at least 6 characters assigned to variables whose names suggest a credential (e.g. `api_key`, `password`, `secret`, `token`) and report them as warnings with line numbers. | Must | 🟡 (plain assignments only) | `analyze_python_code` |
