@@ -1,21 +1,9 @@
 import time
 from unittest.mock import patch
-import pytest
-from fastapi.testclient import TestClient
 
 import src.database as db_module
 from src.analyzer import analyze_python_code
 from src.github_client import parse_github_url
-from src.main import app
-
-
-@pytest.fixture()
-def client(tmp_path, monkeypatch):
-    test_db = str(tmp_path / "test_repolens.db")
-    monkeypatch.setattr(db_module, "DB_PATH", test_db)
-    db_module.init_db(test_db)
-    with TestClient(app) as test_client:
-        yield test_client
 
 
 def test_t01_cyclomatic_complexity_calculation():
