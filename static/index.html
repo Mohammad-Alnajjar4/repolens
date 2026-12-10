@@ -162,6 +162,11 @@
     tr:last-child td { border-bottom: none; }
     td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     td.mono { font-family: var(--mono); font-size: .82rem; }
+    .mono-text { font-family: var(--mono); font-size: .82rem; font-variant-ligatures: none; }
+    .history .src-pill { display: inline-block; margin-top: .2rem; font-size: .7rem; }
+    .fname { display: block; max-width: 11rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+    .history th, .history td { padding-left: .45rem; padding-right: .45rem; }
+    textarea, .source, td.mono { font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0; }
     .bar { display: flex; align-items: center; gap: .6rem; min-width: 180px; }
     .bar-track { flex: 1; height: 8px; background: var(--track); border-radius: 4px; position: relative; overflow: hidden; }
     .bar-fill { position: absolute; inset: 0 auto 0 0; border-radius: 4px; }
@@ -263,7 +268,7 @@
         <div class="panel-body">
           <div class="tbl-wrap" style="padding:0">
             <table>
-              <thead><tr><th>File</th><th>Source</th><th class="num">Lines</th><th class="num">Functions</th><th class="num">Avg</th><th class="num">Max</th><th class="num">Warnings</th><th>Scanned</th><th><span class="visually-hidden" style="position:absolute;left:-9999px">Actions</span></th></tr></thead>
+              <thead><tr><th>File</th><th class="num">Lines</th><th class="num">Functions</th><th class="num">Avg</th><th class="num">Max</th><th class="num">Warnings</th><th>Scanned</th><th><span class="visually-hidden" style="position:absolute;left:-9999px">Actions</span></th></tr></thead>
               <tbody id="historyBody"></tbody>
             </table>
           </div>
@@ -442,8 +447,7 @@
         const scans = data.scans || [];
         $("historyEmpty").hidden = scans.length > 0;
         $("historyBody").innerHTML = scans.map((s) => `<tr>
-          <td class="mono">${esc(s.filename)}</td>
-          <td><span class="src-pill">${s.source_type === "github" ? "GitHub" : "Pasted"}</span></td>
+          <td><span class="fname mono-text" title="${esc(s.filename)}">${esc(s.filename)}</span><span class="src-pill">${s.source_type === "github" ? "GitHub" : "Pasted"}</span></td>
           <td class="num">${esc(s.total_loc)}</td>
           <td class="num">${esc(s.function_count)}</td>
           <td class="num">${esc(s.average_complexity)}</td>
