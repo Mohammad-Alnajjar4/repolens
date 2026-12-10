@@ -48,6 +48,8 @@ warnings.
 - 🐙 **GitHub integration**: analyse a repository directory or a single `.py` file by URL (with optional token)
 - 🗄️ **Scan history** stored in SQLite, with delete support
 - ⚠️ **Clear error handling**: empty input, syntax errors (with line number), invalid URLs, 404, rate limits, network failures
+- 🔍 **Annotated source view**: each function's complexity is shown next to its definition, and lines with hardcoded credentials are highlighted
+- 🌗 **Light and dark themes**: follows your system setting and remembers your choice
 - 📖 **Interactive API docs** generated automatically at `/docs`
 
 ## Architecture
@@ -108,6 +110,8 @@ pip install -r requirements.txt
 ## Configuration
 
 All settings are optional and are read from environment variables (see `src/config.py`).
+`.env.example` lists every variable with its default. The app doesn't load `.env` files by
+itself, so set the variables in your terminal before starting it, as shown below.
 **Never commit real tokens.** `.env` is already in `.gitignore`.
 
 | Variable | Default | Description |
@@ -157,18 +161,35 @@ and don't touch your real `repolens.db`.
 | T05 | GitHub URL parsing and the GitHub endpoint (mocked) | FR-09, FR-10 |
 | T06 | 1,000-line file analysed in under 1.5 s | NFR-01 |
 | T07 | API writes to the test database, not the real one (regression test) | NFR-10 |
+| T08 | GitHub 404 / 403 / network errors become clear messages and the right HTTP status | FR-11 |
+| T09 | GitHub folders: only `.py` files, at most `MAX_REPO_FILES`; non-Python file rejected | FR-09, NFR-07 |
+| T10 | Scan history is newest first | FR-13 |
+| T11 | Deleting a scan that doesn't exist returns 404 | FR-14 |
+| T12 | Accepted and rejected GitHub URL forms | FR-10 |
+| T13 | A nested function doesn't inflate its parent's complexity | FR-04 |
+| T14 | Placeholder and short values are not flagged as secrets | FR-08 |
+| T15 | The dashboard page is served | FR-15 |
 
-The latest results are in `evidence/`.
+The testing strategy, the full test table with expected and actual results, the manual
+dashboard checks and the failure log are in **[docs/testing.md](docs/testing.md)**. Test
+output is saved in `evidence/`.
 
 ## Usage
 
 ### Dashboard
 
-1. **Analyze a snippet:** enter a filename, paste Python code, click **Analyze Code**.
-2. **Analyze GitHub:** paste a URL such as
+`examples/demo_shop.py` is a ready-made demo file. It has low, moderate and high complexity
+functions, two real hardcoded credentials, and three values that look similar but are not
+flagged (an environment variable, a placeholder and a label).
+
+1. **Analyze a snippet:** on the **Paste code** tab, enter a file name, paste Python code and click **Analyze code**.
+   The result shows the code with each function's complexity next to it, a table of functions
+   sorted by complexity, and any security warnings. Press **Ctrl + Enter** to analyse from the code box.
+2. **Analyze GitHub:** open the **GitHub link** tab, paste a URL such as
    `https://github.com/psf/requests/blob/main/src/requests/models.py` or a repository /
-   directory URL, then click **Fetch & Analyze GitHub**.
-3. **History:** every scan appears in the *Saved Scan History* table. Click **Delete** to remove one.
+   directory URL, then click **Analyze from GitHub**. When several files are analysed, click a
+   file name to switch between their reports.
+3. **History:** every scan appears in the *Scan history* table. Click **Delete** to remove one.
 
 ### REST API
 
@@ -221,14 +242,21 @@ repolens/
 ├── static/
 │   └── index.html         # Browser dashboard
 ├── tests/
-│   └── test_repolens.py   # pytest test suite (T01–T07)
+│   ├── conftest.py            # shared fixture: test client + temporary database
+│   ├── test_repolens.py       # T01–T07
+│   └── test_api_and_github.py # T08–T15
 ├── docs/
 │   ├── requirements.md        # FR / NFR / constraints / user stories
 │   ├── architecture.md        # Diagrams and design decisions
 │   ├── development-stages.md  # Development stage records
+│   ├── testing.md             # Test strategy, test cases and results
+│   ├── progress-log.md        # Weekly progress log
 │   └── references.md          # Academic and technical references
+├── examples/
+│   └── demo_shop.py       # Demo file for the dashboard
 ├── evidence/              # Test outputs and screenshots per week
 ├── requirements.txt
+├── .env.example           # Documented configuration variables
 ├── pytest.ini
 └── README.md
 ```
@@ -242,11 +270,9 @@ repolens/
 - Secret detection only checks plain `name = "literal"` assignments. It misses annotated
   assignments (`password: str = "..."`), attributes (`self.api_key = "..."`), dictionary
   values and default arguments.
-- GitHub analysis does not recurse into sub-directories, analyses at most 10 files, and
-  the dashboard shows only the first file's report.
+- GitHub analysis does not recurse into sub-directories and analyses at most 10 files.
 - Only public repositories are supported. Without a token, GitHub allows 60 requests/hour.
 - There is no authentication, so it is intended for local or trusted use.
-- The dashboard inserts server data with `innerHTML` and should escape it.
 
 ## Future Improvements
 
@@ -254,7 +280,6 @@ repolens/
 - Broaden secret detection (annotated assignments, attributes, dict literals) and add
   entropy-based detection of random-looking keys.
 - Recursive GitHub traversal and a multi-file summary view.
-- Escape all dynamic HTML in the dashboard.
 - Dockerfile and GitHub Actions CI that runs the test suite on every push.
 - Support for additional languages.
 

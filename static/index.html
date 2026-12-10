@@ -2,79 +2,461 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>RepoLens — Static Code Quality & Complexity Analyzer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RepoLens — Python code quality analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <script>
+    // Apply the saved theme (or the computer's setting) before the page draws, so it doesn't flash.
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("repolens-theme"); } catch (e) {}
+      var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    })();
+  </script>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; background: #f8fafc; color: #0f172a; }
-    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.5rem; }
-    textarea, input[type="text"] { width: 100%; box-sizing: border-box; padding: 0.6rem; border: 1px solid #94a3b8; border-radius: 6px; font-family: monospace; margin-top: 0.4rem; }
-    button { background: #1d4ed8; color: #fff; border: none; padding: 0.6rem 1.1rem; border-radius: 6px; cursor: pointer; font-weight: 600; margin-top: 0.75rem; }
-    button.danger { background: #dc2626; padding: 0.3rem 0.6rem; margin-top: 0; font-size: 0.85rem; }
-    table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
-    th, td { border: 1px solid #e2e8f0; padding: 0.55rem; text-align: left; }
-    th { background: #f1f5f9; }
-    .error { background: #fee2e2; color: #991b1b; padding: 0.75rem; border-radius: 6px; display: none; margin-bottom: 1rem; }
-    .warn { color: #b45309; font-weight: 600; background: #fef3c7; padding: 0.5rem; border-radius: 4px; margin-top: 0.4rem; }
+    :root {
+      --paper: #f6f7f4;
+      --surface: #ffffff;
+      --ink: #1c2430;
+      --muted: #5b6573;
+      --rule: #dadfd6;
+      --lens: #2f5da8;
+      --low: #2f7a55;
+      --low-bg: #e6f2ea;
+      --mod: #a8740f;
+      --mod-bg: #fbf1dc;
+      --high: #b23a48;
+      --high-bg: #fae6e8;
+      --code-bg: #fbfbf9;
+      --field-border: #c5ccc2;
+      --row-rule: #edf0ea;
+      --track: #eef0eb;
+      --ln: #9aa3ad;
+      --alert-ink: #7d1f2b;
+      --btn-bg: #1c2430;
+      --btn-ink: #ffffff;
+      --btn-hover: #2c3848;
+      --on-high: #ffffff;
+      color-scheme: light;
+      --sans: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    }
+    :root[data-theme="dark"] {
+      --paper: #131921;
+      --surface: #1a222d;
+      --ink: #e4e9ef;
+      --muted: #9aa6b4;
+      --rule: #2b3542;
+      --lens: #86abea;
+      --low: #63c391;
+      --low-bg: #173328;
+      --mod: #e2b354;
+      --mod-bg: #392d14;
+      --high: #f2788a;
+      --high-bg: #3b1d25;
+      --code-bg: #151c25;
+      --field-border: #3a4656;
+      --row-rule: #232c38;
+      --track: #28323f;
+      --ln: #5d6979;
+      --alert-ink: #ffc4cc;
+      --btn-bg: #e4e9ef;
+      --btn-ink: #131921;
+      --btn-hover: #ffffff;
+      --on-high: #1d0c11;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.5; }
+    :focus-visible { outline: 3px solid var(--lens); outline-offset: 2px; }
+
+    header.site { border-bottom: 1px solid var(--rule); background: var(--surface); }
+    header.site .inner { max-width: 1240px; margin: 0 auto; padding: 1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: .5rem 2rem; flex-wrap: wrap; }
+    .wordmark { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; margin: 0; display: flex; align-items: center; gap: .55rem; }
+    .wordmark svg { flex: none; }
+    .site-end { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
+    .theme-toggle { appearance: none; font: inherit; font-size: .875rem; color: var(--ink); background: var(--paper); border: 1px solid var(--field-border); border-radius: 999px; padding: .3rem .8rem .3rem .55rem; display: inline-flex; align-items: center; gap: .45rem; cursor: pointer; }
+    .theme-toggle:hover { border-color: var(--ink); }
+    .theme-toggle svg { width: 18px; height: 18px; }
+    .theme-toggle .icon-sun { display: none; }
+    :root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+    :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+    .tagline { color: var(--muted); margin: .1rem 0 0; }
+    .credit { color: var(--muted); font-size: .8rem; margin: .15rem 0 0; }
+
+    main { max-width: 1240px; margin: 0 auto; padding: 1.5rem; display: grid; grid-template-columns: minmax(320px, 420px) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+    @media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); padding: 1rem; } .input-panel { position: static; } }
+
+    .panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; min-width: 0; }
+    .panel > h2 { font-size: 1.125rem; margin: 0; padding: 1rem 1.25rem .25rem; }
+    .panel-body { padding: 1rem 1.25rem 1.25rem; }
+
+    /* Input panel */
+    .input-panel { position: sticky; top: 1rem; }
+    .tabs { display: flex; border-bottom: 1px solid var(--rule); padding: 0 .75rem; }
+    .tab { appearance: none; background: none; border: none; font: inherit; color: var(--muted); padding: .85rem .6rem .7rem; margin-right: .5rem; cursor: pointer; border-bottom: 3px solid transparent; }
+    .tab[aria-selected="true"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--ink); }
+    label { display: block; font-weight: 700; font-size: .9rem; margin-bottom: .35rem; }
+    .hint { color: var(--muted); font-size: .85rem; margin: .4rem 0 0; }
+    input[type="text"], textarea { width: 100%; font: inherit; color: var(--ink); background: var(--code-bg); border: 1px solid var(--field-border); border-radius: 6px; padding: .6rem .7rem; }
+    textarea { font-family: var(--mono); font-size: .82rem; line-height: 1.55; min-height: 300px; resize: vertical; tab-size: 4; }
+    input[type="text"] { font-family: var(--mono); font-size: .85rem; }
+    .field + .field { margin-top: 1rem; }
+    .actions { margin-top: 1rem; display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+    .btn { appearance: none; font: inherit; font-weight: 700; border-radius: 6px; padding: .6rem 1.1rem; cursor: pointer; border: 1px solid var(--btn-bg); background: var(--btn-bg); color: var(--btn-ink); }
+    .btn:hover { background: var(--btn-hover); border-color: var(--btn-hover); }
+    .btn[disabled] { opacity: .6; cursor: progress; }
+    .btn-quiet { background: transparent; color: var(--ink); border-color: var(--field-border); font-weight: 400; padding: .35rem .7rem; font-size: .875rem; }
+    .btn-quiet:hover { background: var(--paper); border-color: var(--ink); }
+    .btn-delete:hover { color: var(--high); border-color: var(--high); background: var(--high-bg); }
+    .kbd { font-family: var(--mono); font-size: .75rem; color: var(--muted); }
+
+    .alert { margin: 0 1.25rem 1rem; padding: .75rem .9rem; border-radius: 6px; background: var(--high-bg); color: var(--alert-ink); border-left: 4px solid var(--high); }
+    .alert[hidden] { display: none; }
+
+    /* Results */
+    .results { display: grid; gap: 1.5rem; min-width: 0; }
+    .empty { padding: 3rem 1.5rem; text-align: center; color: var(--muted); }
+    .empty strong { display: block; color: var(--ink); font-size: 1.125rem; margin-bottom: .25rem; }
+
+    .report-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 1rem 1.25rem 0; }
+    .report-head h2 { margin: 0; font-size: 1.125rem; font-family: var(--mono); font-weight: 600; word-break: break-all; }
+    .source-tag { font-size: .8rem; color: var(--muted); }
+    .metrics { display: flex; gap: 0; margin: 1rem 1.25rem 0; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+    .metric { flex: 1; padding: .7rem .9rem; border-right: 1px solid var(--rule); min-width: 0; }
+    .metric:last-child { border-right: none; }
+    .metric dt { font-size: .8rem; color: var(--muted); }
+    .metric dd { margin: 0; font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    @media (max-width: 560px) { .metrics { flex-wrap: wrap; } .metric { flex: 1 1 45%; border-bottom: 1px solid var(--rule); } }
+
+    .file-switch { display: flex; gap: .4rem; flex-wrap: wrap; padding: 1rem 1.25rem 0; }
+    .file-switch button { font-family: var(--mono); font-size: .8rem; }
+    .file-switch button[aria-pressed="true"] { background: var(--btn-bg); color: var(--btn-ink); border-color: var(--btn-bg); }
+
+    /* Annotated source — the centrepiece */
+    .source { margin: 1rem 1.25rem 0; border: 1px solid var(--rule); border-radius: 8px; background: var(--code-bg); overflow: auto; max-height: 520px; }
+    .source ol { list-style: none; margin: 0; padding: .5rem 0; font-family: var(--mono); font-size: .8rem; line-height: 1.7; min-width: max-content; }
+    .source li { display: grid; grid-template-columns: 3.2rem 3rem 1fr; align-items: start; }
+    .ln { color: var(--ln); text-align: right; padding-right: .75rem; user-select: none; }
+    .gutter { display: flex; justify-content: center; }
+    .code { white-space: pre; padding-right: 1.5rem; }
+    .badge { display: inline-block; min-width: 2rem; text-align: center; font-weight: 600; font-size: .72rem; border-radius: 4px; padding: 0 .3rem; line-height: 1.5; margin-top: .15rem; }
+    .badge.low { background: var(--low-bg); color: var(--low); }
+    .badge.mod { background: var(--mod-bg); color: var(--mod); }
+    .badge.high { background: var(--high); color: var(--on-high); }
+    li.is-def .code { font-weight: 600; }
+    li.is-warn { background: var(--high-bg); }
+    li.is-warn .code::after { content: attr(data-note); font-family: var(--sans); font-weight: 700; color: var(--high); margin-left: 1.25rem; font-size: .78rem; }
+
+    .legend { display: flex; gap: 1rem; flex-wrap: wrap; padding: .6rem 1.25rem 0; font-size: .8rem; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: .35rem; }
+
+    /* Function table */
+    .tbl-wrap { overflow-x: auto; padding: 0 1.25rem; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th { text-align: left; font-weight: 700; color: var(--muted); font-size: .8rem; padding: .9rem .6rem .5rem; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+    td { padding: .55rem .6rem; border-bottom: 1px solid var(--row-rule); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    td.mono { font-family: var(--mono); font-size: .82rem; }
+    .bar { display: flex; align-items: center; gap: .6rem; min-width: 180px; }
+    .bar-track { flex: 1; height: 8px; background: var(--track); border-radius: 4px; position: relative; overflow: hidden; }
+    .bar-fill { position: absolute; inset: 0 auto 0 0; border-radius: 4px; }
+    .bar-fill.low { background: var(--low); } .bar-fill.mod { background: var(--mod); } .bar-fill.high { background: var(--high); }
+    .bar-val { font-weight: 700; font-variant-numeric: tabular-nums; width: 1.75rem; text-align: right; }
+    .rating { font-size: .82rem; white-space: nowrap; }
+    .rating.low { color: var(--low); } .rating.mod { color: var(--mod); } .rating.high { color: var(--high); font-weight: 700; }
+
+    .section-title { font-size: 1rem; margin: 1.25rem 1.25rem 0; }
+    .warnings { list-style: none; margin: .5rem 1.25rem 1.25rem; padding: 0; display: grid; gap: .4rem; }
+    .warnings li { border-left: 4px solid var(--high); background: var(--high-bg); padding: .55rem .8rem; border-radius: 0 6px 6px 0; font-size: .9rem; }
+    .warnings code { font-family: var(--mono); font-size: .82rem; }
+    .ok { margin: .5rem 1.25rem 1.25rem; color: var(--low); font-size: .9rem; }
+
+    .history .panel-body { padding-top: 0; }
+    .src-pill { font-size: .75rem; border: 1px solid var(--rule); border-radius: 999px; padding: .05rem .5rem; color: var(--muted); }
+    .history-empty { color: var(--muted); padding: 1rem 0 .25rem; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .report { animation: reveal .35s ease-out; }
+      @keyframes reveal { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    }
   </style>
 </head>
 <body>
-  <h1>RepoLens: Python Static Code Quality Analyzer</h1>
-  <p>Altınbaş University Software Engineering Graduation Project — Mohammed Alnajjar</p>
-  <div id="errorBox" class="error"></div>
-  <div class="card">
-    <h3>1. Analyze Python Code Snippet</h3>
-    <input id="filenameInput" type="text" value="order_processor.py" />
-    <textarea id="codeInput" rows="8">def process_order(amount, is_vip):
+  <header class="site">
+    <div class="inner">
+      <div>
+      <h1 class="wordmark">
+        <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="11" cy="11" r="8" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M17 17l6 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M7 9h5M7 12h8M7 15h3" stroke="var(--lens)" stroke-width="1.8" stroke-linecap="round"/></svg>
+        RepoLens
+      </h1>
+      <p class="tagline">See how complex your Python functions are, and catch hardcoded secrets before you commit them.</p>
+      <p class="credit">Mohammed Alnajjar, Altınbaş University</p>
+      </div>
+      <div class="site-end">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <span id="themeLabel">Dark mode</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel input-panel" aria-label="Code to analyze">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" id="tab-paste" aria-selected="true" aria-controls="pane-paste">Paste code</button>
+        <button class="tab" role="tab" id="tab-github" aria-selected="false" aria-controls="pane-github" tabindex="-1">GitHub link</button>
+      </div>
+      <div class="alert" id="errorBox" role="alert" hidden style="margin-top:1rem"></div>
+
+      <form class="panel-body" id="pane-paste" role="tabpanel" aria-labelledby="tab-paste">
+        <div class="field">
+          <label for="filenameInput">File name</label>
+          <input id="filenameInput" type="text" value="order_processor.py" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="codeInput">Python code</label>
+          <textarea id="codeInput" spellcheck="false">def process_order(amount, is_vip):
     API_KEY = "sk-live-secret-998877"
     if amount <= 0:
         return "Invalid"
     if is_vip and amount > 100:
         return "VIP Discount"
     return "Standard"</textarea>
-    <button onclick="analyzeSnippet()">Analyze Code</button>
-  </div>
-  <div class="card">
-    <h3>2. Analyze Public GitHub Repository or File URL</h3>
-    <input id="githubUrlInput" type="text" placeholder="https://github.com/psf/requests/blob/main/src/requests/models.py" />
-    <button onclick="analyzeGithub()">Fetch & Analyze GitHub</button>
-  </div>
-  <div class="card" id="resultCard" style="display:none;">
-    <h3>Latest Analysis Report</h3>
-    <div id="summaryText"></div>
-    <table><thead><tr><th>Function</th><th>Line</th><th>Complexity</th><th>Rating</th></tr></thead><tbody id="funcTableBody"></tbody></table>
-    <div id="warningsBox" style="margin-top:0.8rem;"></div>
-  </div>
-  <div class="card">
-    <h3>Saved Scan History (SQLite)</h3>
-    <table><thead><tr><th>ID</th><th>File</th><th>Source</th><th>LOC</th><th>Avg Complexity</th><th>Warnings</th><th>Action</th></tr></thead><tbody id="historyBody"></tbody></table>
-  </div>
+          <p class="hint">The code is only read, never run.</p>
+        </div>
+        <div class="actions">
+          <button class="btn" type="submit" id="analyzeBtn">Analyze code</button>
+          <span class="kbd">Ctrl + Enter</span>
+        </div>
+      </form>
+
+      <form class="panel-body" id="pane-github" role="tabpanel" aria-labelledby="tab-github" hidden>
+        <div class="field">
+          <label for="githubUrlInput">Public GitHub link</label>
+          <input id="githubUrlInput" type="text" placeholder="https://github.com/psf/requests/blob/main/src/requests/models.py" autocomplete="off" />
+          <p class="hint">Link to a single .py file, a folder or a whole repository. Up to 10 Python files in that folder are analyzed.</p>
+        </div>
+        <div class="actions">
+          <button class="btn" type="submit" id="githubBtn">Analyze from GitHub</button>
+        </div>
+      </form>
+    </section>
+
+    <div class="results">
+      <section class="panel" id="resultPanel" aria-live="polite">
+        <div class="empty" id="emptyState">
+          <strong>No analysis yet</strong>
+          Paste some Python code or a GitHub link, and each function's complexity will appear here next to its code.
+        </div>
+        <div id="report" hidden></div>
+      </section>
+
+      <section class="panel history" aria-labelledby="historyTitle">
+        <h2 id="historyTitle">Scan history</h2>
+        <div class="panel-body">
+          <div class="tbl-wrap" style="padding:0">
+            <table>
+              <thead><tr><th>File</th><th>Source</th><th class="num">Lines</th><th class="num">Functions</th><th class="num">Avg</th><th class="num">Max</th><th class="num">Warnings</th><th>Scanned</th><th><span class="visually-hidden" style="position:absolute;left:-9999px">Actions</span></th></tr></thead>
+              <tbody id="historyBody"></tbody>
+            </table>
+          </div>
+          <p class="history-empty" id="historyEmpty" hidden>Scans you run are saved here.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
   <script>
-    function showError(msg) { const b = document.getElementById("errorBox"); b.textContent = msg; b.style.display = msg ? "block" : "none"; }
-    function renderReport(data) {
-      document.getElementById("resultCard").style.display = "block";
-      document.getElementById("summaryText").innerHTML = `<strong>File:</strong> ${data.filename} | <strong>LOC:</strong> ${data.total_loc} | <strong>Avg Complexity:</strong> ${data.average_complexity} | <strong>Max:</strong> ${data.max_complexity}`;
-      document.getElementById("funcTableBody").innerHTML = data.functions.map(f => `<tr><td>${f.name}</td><td>${f.lineno}</td><td>${f.complexity}</td><td>${f.rating}</td></tr>`).join("") || "<tr><td colspan='4'>No top-level functions.</td></tr>";
-      document.getElementById("warningsBox").innerHTML = data.warnings.length ? data.warnings.map(w => `<div class="warn">Line ${w.lineno}: ${w.message}</div>`).join("") : "<div>No hardcoded credential warnings detected.</div>";
+    const $ = (id) => document.getElementById(id);
+    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const level = (rating) => /^high/i.test(rating) ? "high" : /^moderate/i.test(rating) ? "mod" : "low";
+    const levelOf = (n) => n > 10 ? "high" : n > 5 ? "mod" : "low";
+
+    let reports = [];
+    let current = 0;
+
+    // ---- Theme ----
+    function applyTheme(theme, save) {
+      document.documentElement.setAttribute("data-theme", theme);
+      const dark = theme === "dark";
+      $("themeToggle").setAttribute("aria-pressed", dark);
+      $("themeLabel").textContent = dark ? "Light mode" : "Dark mode";
+      if (save) { try { localStorage.setItem("repolens-theme", theme); } catch (e) {} }
     }
-    async function analyzeSnippet() {
+    applyTheme(document.documentElement.getAttribute("data-theme"), false);
+    $("themeToggle").addEventListener("click", () =>
+      applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark", true));
+
+    // ---- Tabs ----
+    const tabs = [$("tab-paste"), $("tab-github")];
+    function selectTab(tab) {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute("aria-selected", on);
+        t.tabIndex = on ? 0 : -1;
+        $(t.getAttribute("aria-controls")).hidden = !on;
+      });
       showError("");
-      const res = await fetch("/api/analyze", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ filename: document.getElementById("filenameInput").value, source_code: document.getElementById("codeInput").value }) });
-      const data = await res.json();
-      if (!res.ok) return showError(data.detail || "Analysis failed.");
-      renderReport(data); loadHistory();
     }
-    async function analyzeGithub() {
-      showError("");
-      const res = await fetch("/api/analyze-github", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ repo_url: document.getElementById("githubUrlInput").value }) });
-      const data = await res.json();
-      if (!res.ok) return showError(data.detail || "GitHub fetch failed.");
-      if (data.reports && data.reports.length) renderReport(data.reports[0]);
-      loadHistory();
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => selectTab(t));
+      t.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const n = tabs[(i + 1) % 2]; selectTab(n); n.focus(); }
+      });
+    });
+
+    function showError(msg) { const b = $("errorBox"); b.textContent = msg; b.hidden = !msg; }
+
+    async function busy(btn, label, fn) {
+      const old = btn.textContent; btn.disabled = true; btn.textContent = label;
+      try { await fn(); } catch (e) { showError("Couldn't reach the RepoLens server. Check that it's running and try again."); }
+      finally { btn.disabled = false; btn.textContent = old; }
+    }
+
+    function errorText(data, fallback) {
+      if (typeof data?.detail === "string") return data.detail;
+      if (Array.isArray(data?.detail)) return data.detail.map((d) => d.msg).join("; ");
+      return fallback;
+    }
+
+    // ---- Analyze ----
+    $("pane-paste").addEventListener("submit", (e) => {
+      e.preventDefault(); showError("");
+      const filename = $("filenameInput").value.trim() || "snippet.py";
+      const source = $("codeInput").value;
+      busy($("analyzeBtn"), "Analyzing…", async () => {
+        const res = await fetch("/api/analyze", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ filename, source_code: source }) });
+        const data = await res.json();
+        if (!res.ok) return showError(errorText(data, "The analysis failed."));
+        reports = [{ ...data, source, origin: "Pasted code" }]; current = 0;
+        render(); loadHistory();
+      });
+    });
+    $("codeInput").addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); $("pane-paste").requestSubmit(); }
+      if (e.key === "Tab" && !e.shiftKey) { // indent with 4 spaces instead of leaving the box
+        e.preventDefault(); const t = e.target, s = t.selectionStart;
+        t.setRangeText("    ", s, t.selectionEnd, "end");
+      }
+    });
+
+    $("pane-github").addEventListener("submit", (e) => {
+      e.preventDefault(); showError("");
+      const url = $("githubUrlInput").value.trim();
+      if (!url) return showError("Paste a link to a public GitHub repository, folder or .py file.");
+      busy($("githubBtn"), "Fetching from GitHub…", async () => {
+        const res = await fetch("/api/analyze-github", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ repo_url: url }) });
+        const data = await res.json();
+        if (!res.ok) return showError(Array.isArray(data?.detail)
+          ? "That doesn't look like a GitHub link. Use a link like https://github.com/owner/repository."
+          : errorText(data, "Couldn't analyze that GitHub link."));
+        reports = (data.reports || []).map((r) => ({ ...r, origin: "GitHub" })); current = 0;
+        render(); loadHistory();
+      });
+    });
+
+    // ---- Render report ----
+    function render() {
+      const r = reports[current];
+      $("emptyState").hidden = !!r; $("report").hidden = !r;
+      if (!r) return;
+      const maxScale = Math.max(15, ...r.functions.map((f) => f.complexity));
+
+      const switcher = reports.length > 1
+        ? `<div class="file-switch" role="group" aria-label="Analyzed files">${reports.map((x, i) =>
+            `<button class="btn btn-quiet" data-i="${i}" aria-pressed="${i === current}">${esc(x.filename)}</button>`).join("")}</div>`
+        : "";
+
+      const rows = r.functions.length
+        ? r.functions.slice().sort((a, b) => b.complexity - a.complexity).map((f) => {
+            const lv = level(f.rating);
+            return `<tr>
+              <td class="mono">${esc(f.name)}</td>
+              <td class="num">${esc(f.lineno)}</td>
+              <td><div class="bar"><div class="bar-track"><div class="bar-fill ${lv}" style="width:${Math.min(100, (f.complexity / maxScale) * 100)}%"></div></div><span class="bar-val">${esc(f.complexity)}</span></div></td>
+              <td class="rating ${lv}">${esc(f.rating)}</td></tr>`;
+          }).join("")
+        : `<tr><td colspan="4" style="color:var(--muted)">No functions found in this file.</td></tr>`;
+
+      const warnings = r.warnings.length
+        ? `<ul class="warnings">${r.warnings.map((w) => `<li>Line ${esc(w.lineno)}: <code>${esc(w.variable)}</code> looks like a hardcoded credential. Move it to an environment variable.</li>`).join("")}</ul>`
+        : `<p class="ok">No hardcoded credentials found.</p>`;
+
+      $("report").innerHTML = `<div class="report">
+        <div class="report-head"><h2>${esc(r.filename)}</h2><span class="source-tag">${esc(r.origin)}${r.scan_id ? `, saved as scan #${esc(r.scan_id)}` : ""}</span></div>
+        ${switcher}
+        <dl class="metrics">
+          <div class="metric"><dt>Lines of code</dt><dd>${esc(r.total_loc)}</dd></div>
+          <div class="metric"><dt>Functions</dt><dd>${esc(r.function_count)}</dd></div>
+          <div class="metric"><dt>Average complexity</dt><dd>${esc(r.average_complexity)}</dd></div>
+          <div class="metric"><dt>Highest complexity</dt><dd style="color:var(--${levelOf(r.max_complexity) === "high" ? "high" : levelOf(r.max_complexity) === "mod" ? "mod" : "ink"})">${esc(r.max_complexity)}</dd></div>
+        </dl>
+        ${r.source ? sourceView(r) : ""}
+        <h3 class="section-title">Functions by complexity</h3>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Function</th><th class="num">Line</th><th>Complexity</th><th>Rating</th></tr></thead>
+          <tbody>${rows}</tbody></table></div>
+        <h3 class="section-title">Security warnings</h3>
+        ${warnings}
+      </div>`;
+
+      $("report").querySelectorAll(".file-switch button").forEach((b) =>
+        b.addEventListener("click", () => { current = +b.dataset.i; render(); }));
+    }
+
+    function sourceView(r) {
+      const defs = new Map(r.functions.map((f) => [f.lineno, f]));
+      const warns = new Map(r.warnings.map((w) => [w.lineno, w]));
+      const lines = r.source.replace(/\r\n/g, "\n").split("\n");
+      if (lines.length && lines[lines.length - 1] === "") lines.pop();
+      const items = lines.map((text, i) => {
+        const n = i + 1, f = defs.get(n), w = warns.get(n);
+        const cls = [f ? "is-def" : "", w ? "is-warn" : ""].join(" ").trim();
+        const badge = f ? `<span class="badge ${level(f.rating)}" title="${esc(f.name)}: complexity ${esc(f.complexity)}">${esc(f.complexity)}</span>` : "";
+        const note = w ? ` data-note="hardcoded credential"` : "";
+        return `<li class="${cls}"><span class="ln">${n}</span><span class="gutter">${badge}</span><span class="code"${note}>${esc(text) || " "}</span></li>`;
+      }).join("");
+      return `<div class="legend" aria-hidden="true">
+          <span><span class="badge low">3</span> low, 1–5</span>
+          <span><span class="badge mod">8</span> moderate, 6–10</span>
+          <span><span class="badge high">13</span> high, refactor</span>
+        </div>
+        <div class="source" tabindex="0" aria-label="Source code with complexity marked next to each function"><ol>${items}</ol></div>`;
+    }
+
+    // ---- History ----
+    function when(iso) {
+      const d = new Date(iso); if (isNaN(d)) return "";
+      return d.toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
     }
     async function loadHistory() {
-      const res = await fetch("/api/scans"); const data = await res.json();
-      document.getElementById("historyBody").innerHTML = data.scans.map(s => `<tr><td>${s.id}</td><td>${s.filename}</td><td>${s.source_type}</td><td>${s.total_loc}</td><td>${s.average_complexity}</td><td>${s.warning_count}</td><td><button class="danger" onclick="deleteScan(${s.id})">Delete</button></td></tr>`).join("");
+      try {
+        const res = await fetch("/api/scans"); const data = await res.json();
+        const scans = data.scans || [];
+        $("historyEmpty").hidden = scans.length > 0;
+        $("historyBody").innerHTML = scans.map((s) => `<tr>
+          <td class="mono">${esc(s.filename)}</td>
+          <td><span class="src-pill">${s.source_type === "github" ? "GitHub" : "Pasted"}</span></td>
+          <td class="num">${esc(s.total_loc)}</td>
+          <td class="num">${esc(s.function_count)}</td>
+          <td class="num">${esc(s.average_complexity)}</td>
+          <td class="num"><span class="rating ${levelOf(s.max_complexity)}">${esc(s.max_complexity)}</span></td>
+          <td class="num" style="${s.warning_count ? "color:var(--high);font-weight:700" : ""}">${esc(s.warning_count)}</td>
+          <td style="white-space:nowrap;color:var(--muted);font-size:.85rem">${esc(when(s.created_at))}</td>
+          <td class="num"><button class="btn btn-quiet btn-delete" data-id="${esc(s.id)}" aria-label="Delete scan of ${esc(s.filename)}">Delete</button></td>
+        </tr>`).join("");
+        $("historyBody").querySelectorAll(".btn-delete").forEach((b) => b.addEventListener("click", () => deleteScan(b.dataset.id)));
+      } catch { /* server not reachable; the analyze buttons will report it */ }
     }
-    async function deleteScan(id) { await fetch(`/api/scans/${id}`, { method: "DELETE" }); loadHistory(); }
+    async function deleteScan(id) { await fetch(`/api/scans/${encodeURIComponent(id)}`, { method: "DELETE" }); loadHistory(); }
+
     loadHistory();
   </script>
 </body>

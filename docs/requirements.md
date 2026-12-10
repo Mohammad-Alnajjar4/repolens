@@ -46,7 +46,7 @@ flags likely hardcoded credentials, and keeps a history of past scans.
 | FR-13 | The system shall display the most recent scans (newest first). | Must | ✅ | `GET /api/scans` |
 | FR-14 | The system shall allow the user to delete a stored scan and return 404 if the scan does not exist. | Should | ✅ | `DELETE /api/scans/{id}` |
 | FR-15 | The system shall provide a browser-based dashboard for all of the above functions. | Must | ✅ | `static/index.html` |
-| FR-16 | The system shall display results for **all** files analysed from a GitHub directory, not only the first. | Should | ⬜ | — |
+| FR-16 | The system shall display results for **all** files analysed from a GitHub directory, not only the first. | Should | ✅ | File switcher in `static/index.html` |
 | FR-17 | The system shall analyse Python files in sub-directories of a GitHub repository (recursive traversal). | Could | ⬜ | — |
 
 ## 4. Non-Functional Requirements
@@ -64,6 +64,8 @@ flags likely hardcoded credentials, and keeps a history of past scans.
 | NFR-09 | Portability | The system shall run on Windows, macOS and Linux with Python 3.11+ and no external database server. | Peer reproducibility test (Week 7) |
 | NFR-10 | Testability | Automated tests shall run with a single command (`pytest`) and shall not modify the developer's real database. | Tests (see bug-fix stage in `docs/development-stages.md`) |
 | NFR-11 | Usability | Error messages shall be shown in the dashboard in plain language. | `showError()` in `index.html` |
+| NFR-12 | Security | Data shown in the dashboard (file names, function names) shall be HTML-escaped so it is displayed as text, never run. | `esc()` in `index.html` |
+| NFR-13 | Usability | The dashboard shall be usable on screens down to 390 px wide and fully operable with the keyboard. | Manual check |
 
 ## 5. Constraints
 

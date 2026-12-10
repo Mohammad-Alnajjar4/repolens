@@ -16,7 +16,7 @@ on the layers below it.
 
 | Layer | Module | Responsibility |
 |---|---|---|
-| Presentation | `static/index.html` | Browser dashboard; calls the REST API with `fetch()` |
+| Presentation | `static/index.html` | Browser dashboard; calls the REST API with `fetch()`, escapes all server data before display, shows the analysed source with complexity marked next to each function |
 | API / controller | `src/main.py` | HTTP routes, request validation (Pydantic), mapping exceptions to HTTP status codes |
 | Domain / analysis | `src/analyzer.py` | Parses Python with `ast`, computes complexity, detects hardcoded secrets. No I/O. |
 | Integration | `src/github_client.py` | Parses GitHub URLs, calls the GitHub REST API, downloads raw files |
@@ -207,7 +207,4 @@ needed.*
 
 ## 10. Known Architectural Limitations
 
-- The dashboard builds HTML with `innerHTML` from server data (e.g. filenames). A filename
-  containing HTML would be rendered — this should be escaped or `textContent` should be used.
-- Only the first GitHub report is rendered in the dashboard (FR-16 planned).
 - No authentication; intended for local / trusted use (A-04).
