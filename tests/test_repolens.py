@@ -59,3 +59,11 @@ def test_t06_performance_1000_lines_under_threshold():
     result = analyze_python_code(large_code, "large_module.py")
     assert result["function_count"] == 500
     assert (time.perf_counter() - start) < 1.5
+
+
+def test_t07_api_writes_to_patched_database_path(client, tmp_path):
+    """Regression test: the API must use the DB_PATH patched by the fixture, not the real database."""
+    resp = client.post("/api/analyze", json={"filename": "isolated.py", "source_code": "def a():\n    return 1\n"})
+    assert resp.status_code == 200
+    rows = db_module.list_scans(db_path=str(tmp_path / "test_repolens.db"))
+    assert [row["filename"] for row in rows] == ["isolated.py"]
