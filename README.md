@@ -48,6 +48,7 @@ warnings.
 - 🐙 **GitHub integration**: analyse a repository directory or a single `.py` file by URL (with optional token)
 - 🗄️ **Scan history** stored in SQLite, with delete support
 - ⚠️ **Clear error handling**: empty input, syntax errors (with line number), invalid URLs, 404, rate limits, network failures
+- 🔍 **Annotated source view**: each function's complexity is shown next to its definition, and lines with hardcoded credentials are highlighted
 - 📖 **Interactive API docs** generated automatically at `/docs`
 
 ## Architecture
@@ -164,11 +165,14 @@ The latest results are in `evidence/`.
 
 ### Dashboard
 
-1. **Analyze a snippet:** enter a filename, paste Python code, click **Analyze Code**.
-2. **Analyze GitHub:** paste a URL such as
+1. **Analyze a snippet:** on the **Paste code** tab, enter a file name, paste Python code and click **Analyze code**.
+   The result shows the code with each function's complexity next to it, a table of functions
+   sorted by complexity, and any security warnings. Press **Ctrl + Enter** to analyse from the code box.
+2. **Analyze GitHub:** open the **GitHub link** tab, paste a URL such as
    `https://github.com/psf/requests/blob/main/src/requests/models.py` or a repository /
-   directory URL, then click **Fetch & Analyze GitHub**.
-3. **History:** every scan appears in the *Saved Scan History* table. Click **Delete** to remove one.
+   directory URL, then click **Analyze from GitHub**. When several files are analysed, click a
+   file name to switch between their reports.
+3. **History:** every scan appears in the *Scan history* table. Click **Delete** to remove one.
 
 ### REST API
 
@@ -242,11 +246,9 @@ repolens/
 - Secret detection only checks plain `name = "literal"` assignments. It misses annotated
   assignments (`password: str = "..."`), attributes (`self.api_key = "..."`), dictionary
   values and default arguments.
-- GitHub analysis does not recurse into sub-directories, analyses at most 10 files, and
-  the dashboard shows only the first file's report.
+- GitHub analysis does not recurse into sub-directories and analyses at most 10 files.
 - Only public repositories are supported. Without a token, GitHub allows 60 requests/hour.
 - There is no authentication, so it is intended for local or trusted use.
-- The dashboard inserts server data with `innerHTML` and should escape it.
 
 ## Future Improvements
 
@@ -254,7 +256,6 @@ repolens/
 - Broaden secret detection (annotated assignments, attributes, dict literals) and add
   entropy-based detection of random-looking keys.
 - Recursive GitHub traversal and a multi-file summary view.
-- Escape all dynamic HTML in the dashboard.
 - Dockerfile and GitHub Actions CI that runs the test suite on every push.
 - Support for additional languages.
 
