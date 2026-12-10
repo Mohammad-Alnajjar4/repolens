@@ -159,8 +159,18 @@ and don't touch your real `repolens.db`.
 | T05 | GitHub URL parsing and the GitHub endpoint (mocked) | FR-09, FR-10 |
 | T06 | 1,000-line file analysed in under 1.5 s | NFR-01 |
 | T07 | API writes to the test database, not the real one (regression test) | NFR-10 |
+| T08 | GitHub 404 / 403 / network errors become clear messages and the right HTTP status | FR-11 |
+| T09 | GitHub folders: only `.py` files, at most `MAX_REPO_FILES`; non-Python file rejected | FR-09, NFR-07 |
+| T10 | Scan history is newest first | FR-13 |
+| T11 | Deleting a scan that doesn't exist returns 404 | FR-14 |
+| T12 | Accepted and rejected GitHub URL forms | FR-10 |
+| T13 | A nested function doesn't inflate its parent's complexity | FR-04 |
+| T14 | Placeholder and short values are not flagged as secrets | FR-08 |
+| T15 | The dashboard page is served | FR-15 |
 
-The latest results are in `evidence/`.
+The testing strategy, the full test table with expected and actual results, the manual
+dashboard checks and the failure log are in **[docs/testing.md](docs/testing.md)**. Test
+output is saved in `evidence/`.
 
 ## Usage
 
@@ -226,11 +236,14 @@ repolens/
 ├── static/
 │   └── index.html         # Browser dashboard
 ├── tests/
-│   └── test_repolens.py   # pytest test suite (T01–T07)
+│   ├── conftest.py            # shared fixture: test client + temporary database
+│   ├── test_repolens.py       # T01–T07
+│   └── test_api_and_github.py # T08–T15
 ├── docs/
 │   ├── requirements.md        # FR / NFR / constraints / user stories
 │   ├── architecture.md        # Diagrams and design decisions
 │   ├── development-stages.md  # Development stage records
+│   ├── testing.md             # Test strategy, test cases and results
 │   └── references.md          # Academic and technical references
 ├── evidence/              # Test outputs and screenshots per week
 ├── requirements.txt
