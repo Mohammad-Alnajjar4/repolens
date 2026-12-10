@@ -250,6 +250,7 @@ repolens/
 │   ├── architecture.md        # Diagrams and design decisions
 │   ├── development-stages.md  # Development stage records
 │   ├── testing.md             # Test strategy, test cases and results
+│   ├── progress-log.md        # Weekly progress log
 │   └── references.md          # Academic and technical references
 ├── examples/
 │   └── demo_shop.py       # Demo file for the dashboard
