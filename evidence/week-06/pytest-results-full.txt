@@ -1,0 +1,42 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.15.2, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\alnaj\repolens\.venv\Scripts\python.exe
+rootdir: C:\Users\alnaj\repolens
+configfile: pytest.ini
+plugins: anyio-4.16.0
+collecting ... collected 27 items
+
+tests/test_api_and_github.py::test_t08a_github_client_maps_http_errors[404-LookupError] PASSED [  3%]
+tests/test_api_and_github.py::test_t08a_github_client_maps_http_errors[403-PermissionError] PASSED [  7%]
+tests/test_api_and_github.py::test_t08b_github_client_maps_network_failure PASSED [ 11%]
+tests/test_api_and_github.py::test_t08c_github_endpoint_returns_matching_http_status[raised0-404] PASSED [ 14%]
+tests/test_api_and_github.py::test_t08c_github_endpoint_returns_matching_http_status[raised1-403] PASSED [ 18%]
+tests/test_api_and_github.py::test_t08c_github_endpoint_returns_matching_http_status[raised2-502] PASSED [ 22%]
+tests/test_api_and_github.py::test_t08c_github_endpoint_returns_matching_http_status[raised3-422] PASSED [ 25%]
+tests/test_api_and_github.py::test_t09a_directory_keeps_only_python_files_up_to_limit PASSED [ 29%]
+tests/test_api_and_github.py::test_t09b_single_non_python_file_is_rejected PASSED [ 33%]
+tests/test_api_and_github.py::test_t10_scan_history_lists_newest_first PASSED [ 37%]
+tests/test_api_and_github.py::test_t11_deleting_unknown_scan_returns_404 PASSED [ 40%]
+tests/test_api_and_github.py::test_t12a_parser_accepts_repo_tree_and_git_urls[https://github.com/psf/requests-expected0] PASSED [ 44%]
+tests/test_api_and_github.py::test_t12a_parser_accepts_repo_tree_and_git_urls[https://github.com/psf/requests.git-expected1] PASSED [ 48%]
+tests/test_api_and_github.py::test_t12a_parser_accepts_repo_tree_and_git_urls[https://github.com/psf/requests/tree/main/src/requests-expected2] PASSED [ 51%]
+tests/test_api_and_github.py::test_t12b_parser_rejects_non_github_urls[https://gitlab.com/psf/requests] PASSED [ 55%]
+tests/test_api_and_github.py::test_t12b_parser_rejects_non_github_urls[github.com/psf] PASSED [ 59%]
+tests/test_api_and_github.py::test_t12b_parser_rejects_non_github_urls[not a url] PASSED [ 62%]
+tests/test_api_and_github.py::test_t13_nested_function_does_not_inflate_parent_complexity PASSED [ 66%]
+tests/test_api_and_github.py::test_t14_placeholders_and_short_values_are_not_flagged PASSED [ 70%]
+tests/test_api_and_github.py::test_t15_dashboard_page_is_served PASSED   [ 74%]
+tests/test_repolens.py::test_t01_cyclomatic_complexity_calculation PASSED [ 77%]
+tests/test_repolens.py::test_t02_hardcoded_secret_detection PASSED       [ 81%]
+tests/test_repolens.py::test_t03_database_persistence_and_delete_integration PASSED [ 85%]
+tests/test_repolens.py::test_t04_boundary_whitespace_and_syntax_error PASSED [ 88%]
+tests/test_repolens.py::test_t05_github_url_parser_and_endpoint PASSED   [ 92%]
+tests/test_repolens.py::test_t06_performance_1000_lines_under_threshold PASSED [ 96%]
+tests/test_repolens.py::test_t07_api_writes_to_patched_database_path PASSED [100%]
+
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\alnaj\repolens\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 27 passed, 1 warning in 0.66s ========================
