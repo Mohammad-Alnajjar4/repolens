@@ -110,6 +110,8 @@ pip install -r requirements.txt
 ## Configuration
 
 All settings are optional and are read from environment variables (see `src/config.py`).
+`.env.example` lists every variable with its default. The app doesn't load `.env` files by
+itself, so set the variables in your terminal before starting it, as shown below.
 **Never commit real tokens.** `.env` is already in `.gitignore`.
 
 | Variable | Default | Description |
@@ -175,6 +177,10 @@ output is saved in `evidence/`.
 ## Usage
 
 ### Dashboard
+
+`examples/demo_shop.py` is a ready-made demo file. It has low, moderate and high complexity
+functions, two real hardcoded credentials, and three values that look similar but are not
+flagged (an environment variable, a placeholder and a label).
 
 1. **Analyze a snippet:** on the **Paste code** tab, enter a file name, paste Python code and click **Analyze code**.
    The result shows the code with each function's complexity next to it, a table of functions
@@ -245,8 +251,11 @@ repolens/
 │   ├── development-stages.md  # Development stage records
 │   ├── testing.md             # Test strategy, test cases and results
 │   └── references.md          # Academic and technical references
+├── examples/
+│   └── demo_shop.py       # Demo file for the dashboard
 ├── evidence/              # Test outputs and screenshots per week
 ├── requirements.txt
+├── .env.example           # Documented configuration variables
 ├── pytest.ini
 └── README.md
 ```

@@ -79,8 +79,8 @@ Carried out in the browser with `examples/demo_shop.py`.
 
 | ID | Action | Expected result | Status |
 |---|---|---|---|
-| M01 | Paste `demo_shop.py`, click **Analyze code** | 6 functions; `classify_user` = 13 (High), `validate_signup` = 8 (Moderate); 2 warnings (lines 3, 4) | TODO |
-| M02 | Check the annotated source view | Complexity badge on each `def` line; lines 3 and 4 highlighted | TODO |
+| M01 | Paste `demo_shop.py`, click **Analyze code** | 6 functions; `classify_user` = 13 (High), `validate_signup` = 8 (Moderate); 2 warnings (lines 9 and 10) | TODO |
+| M02 | Check the annotated source view | Complexity badge on each `def` line; lines 9 and 10 highlighted | TODO |
 | M03 | GitHub tab: `https://github.com/psf/requests/blob/main/src/requests/models.py` | Report for `models.py` | TODO |
 | M04 | GitHub tab: `https://gitlab.com/someone/project` | Plain-language error about the link | TODO |
 | M05 | Click **Delete** in the history | Row disappears | TODO |
