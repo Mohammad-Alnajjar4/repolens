@@ -8,7 +8,7 @@ The roadmap (Section 16) requires at least five documented development stages.
 > stage within that commit. From Stage 4 onward, every stage is linked to its own commits.
 
 > ✏️ **To complete before submission:** fill in each `TODO` with the real date you did the
-> work and add the screenshot to `docs/screenshots/`.
+> work.
 
 ---
 
@@ -25,7 +25,7 @@ The roadmap (Section 16) requires at least five documented development stages.
 | **Problem encountered (2)** | Invalid Python raised a raw `SyntaxError`, which would crash any caller. |
 | **Solution (2)** | `SyntaxError` is caught and re-raised as `ValueError` with the line number (`"Python SyntaxError at line N: …"`). Empty or whitespace-only input is rejected up front. |
 | **Related GitHub commit** | `b47ac5f` — `src/analyzer.py` |
-| **Evidence** | Test T01 (complexity = 4 for `if` + `and` + `for`), test T04 (syntax error → 422). Screenshot: TODO `docs/screenshots/stage1-analyzer.png` (terminal output of analysing a sample file). |
+| **Evidence** | Test T01 (complexity = 4 for `if` + `and` + `for`), test T04 (syntax error → 422). Screenshot: [`docs/screenshots/tests-passing.png`](screenshots/tests-passing.png). |
 | **Next step** | Detect hardcoded secrets, persist results, and expose the analyzer over a REST API. |
 
 ---
@@ -41,7 +41,7 @@ The roadmap (Section 16) requires at least five documented development stages.
 | **Problem encountered** | A naive search for words like "password" in string literals produced false positives, e.g. `USER_LABEL = "Enter password"`. |
 | **Solution** | Check the **variable name** rather than the value, require the value to be at least 6 characters, and ignore known placeholders (`changeme`, `your_api_key`, …). |
 | **Related GitHub commit** | `b47ac5f` — `src/analyzer.py`, `src/database.py`, `src/main.py`, `src/config.py` |
-| **Evidence** | Test T02 (`API_KEY` flagged, `USER_LABEL` not flagged), test T03 (analyse → save → delete through the API). Screenshot: TODO `docs/screenshots/stage2-api-docs.png` (FastAPI `/docs` page or a `curl` response). |
+| **Evidence** | Test T02 (`API_KEY` flagged, `USER_LABEL` not flagged), test T03 (analyse → save → delete through the API). Screenshot: [`docs/screenshots/api-docs.png`](screenshots/api-docs.png). |
 | **Next step** | Analyse code directly from GitHub and build a browser dashboard. |
 
 ---
@@ -57,7 +57,7 @@ The roadmap (Section 16) requires at least five documented development stages.
 | **Problem encountered** | Unauthenticated GitHub API calls are limited to 60 per hour, and each file download is a separate request, so a large repository could use up the limit in one scan. |
 | **Solution** | Limit downloads to `MAX_REPO_FILES` (default 10), support an optional `GITHUB_TOKEN` (5,000 requests/hour), and return a clear 403 message when the limit is reached. A configurable request timeout prevents the server from hanging. |
 | **Related GitHub commit** | `b47ac5f` — `src/github_client.py`, `src/main.py`, `static/index.html` |
-| **Evidence** | Test T05 (URL parser and mocked GitHub endpoint). Screenshot: TODO `docs/screenshots/stage3-dashboard.png` (dashboard after analysing a GitHub URL). |
+| **Evidence** | Test T05 (URL parser and mocked GitHub endpoint). Screenshot: [`docs/screenshots/github-analysis.png`](screenshots/github-analysis.png). |
 | **Known gaps found** | Sub-directories are not traversed, and only the first file's report is shown in the dashboard (FR-16, FR-17). |
 | **Next step** | Systematic testing (Week 6): fix defects found by testing and document them (Stage 4). |
 

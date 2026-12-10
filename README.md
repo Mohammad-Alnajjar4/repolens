@@ -223,11 +223,18 @@ Example response (abridged):
 
 ## Screenshots / Demo
 
-> Screenshots are stored in `docs/screenshots/`.
+**Analysis result.** `examples/demo_shop.py` analysed: each function's complexity is shown next to its
+definition, and the two hardcoded credentials are highlighted.
 
-| Dashboard | Analysis result |
+![Analysis result for demo_shop.py](docs/screenshots/analysis-result.png)
+
+| Dark mode | GitHub analysis |
 |---|---|
-| *(add `docs/screenshots/dashboard.png`)* | *(add `docs/screenshots/analysis-result.png`)* |
+| ![Dashboard in dark mode](docs/screenshots/dashboard-dark.png) | ![Analysis of a file fetched from GitHub](docs/screenshots/github-analysis.png) |
+
+| Interactive API documentation (`/docs`) | Test suite: 27 passed |
+|---|---|
+| ![FastAPI interactive API docs](docs/screenshots/api-docs.png) | ![pytest output showing 27 passed](docs/screenshots/tests-passing.png) |
 
 ## Repository Structure
 
@@ -246,6 +253,7 @@ repolens/
 │   ├── test_repolens.py       # T01–T07
 │   └── test_api_and_github.py # T08–T15
 ├── docs/
+│   ├── screenshots/           # Screenshots used in this README
 │   ├── requirements.md        # FR / NFR / constraints / user stories
 │   ├── architecture.md        # Diagrams and design decisions
 │   ├── development-stages.md  # Development stage records
