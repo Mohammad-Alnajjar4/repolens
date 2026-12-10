@@ -49,6 +49,7 @@ warnings.
 - 🗄️ **Scan history** stored in SQLite, with delete support
 - ⚠️ **Clear error handling**: empty input, syntax errors (with line number), invalid URLs, 404, rate limits, network failures
 - 🔍 **Annotated source view**: each function's complexity is shown next to its definition, and lines with hardcoded credentials are highlighted
+- 🌗 **Light and dark themes**: follows your system setting and remembers your choice
 - 📖 **Interactive API docs** generated automatically at `/docs`
 
 ## Architecture
