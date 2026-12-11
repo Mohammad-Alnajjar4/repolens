@@ -304,3 +304,6 @@ The full list is in **[docs/references.md](docs/references.md)**. Key sources:
 - M. Meli, M. R. McNiece, B. Reaves, "How Bad Can It Git? Characterizing Secret Leakage in Public GitHub Repositories," *NDSS*, 2019.
 - Python `ast` documentation — <https://docs.python.org/3/library/ast.html>
 - FastAPI documentation — <https://fastapi.tiangolo.com/>
+
+
+**Live demo:** https://repolens-xxxx.onrender.com (free hosting: the first visit after a quiet period can take up to a minute to load)
